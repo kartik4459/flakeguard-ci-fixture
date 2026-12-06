@@ -1,3 +1,4 @@
+import os
 import pytest
 
 
@@ -20,3 +21,10 @@ def test_payment_timeout():
 @pytest.mark.skip(reason="Dashboard feature is under maintenance")
 def test_dashboard_loading():
     assert True
+
+def test_flaky_login():
+    run_number = int(os.getenv("GITHUB_RUN_NUMBER", "0"))
+
+    assert run_number % 2 == 0, (
+        f"Simulated intermittent failure on workflow run {run_number}"
+    )
