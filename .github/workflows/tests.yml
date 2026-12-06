@@ -1,0 +1,33 @@
+
+name: FlakeGuard Fixture Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run tests and generate JUnit XML
+        run: pytest -v tests/ --junitxml=reports/junit-results.xml
+        continue-on-error: true
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flakeguard-junit-results
+          path: reports/junit-results.xml
+          if-no-files-found: error
